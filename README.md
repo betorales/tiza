@@ -83,8 +83,8 @@ Para ser transparentes, hablemos de lo bueno, lo malo y lo feo.
 Simple:
 
 1. Clona o descarga este repositorio.
-2. Abre `template.html` en el navegador: es una guía que se explica a sí misma y trae códigos listos para copiar.
-3. Haz una copia del archivo, ábrela en tu IDE favorito y reemplaza el contenido por el de tu clase.
+2. Abre `index.html` en el navegador: es una guía que se explica a sí misma y trae códigos listos para copiar.
+3. Haz una copia de `SKILL/template.html`, la plantilla en blanco, ábrela en tu IDE favorito y agrega el contenido de tu clase.
 4. Compártela: súbela a tu LMS o ábrela directo en el navegador.
 
 ### Layout
@@ -117,9 +117,30 @@ Piezas pequeñas para usar dentro de cualquier `section`:
 | Botón | Ideal para combinar con Alpine.js | `.btn` |
 | Tabla | Ya viene con estilo propio | `table` sin clase |
 
-### ¿Un agente o skill? Viene en camino
+### Crea tu material con un agente
 
-Hoy en día el proceso de creación de la clase se hace más rápido con un agente para el trabajo repetitivo. Estamos preparando una skill para que tu agente entienda Tiza; cuando esté lista, la encontrarás en este repositorio.
+El trabajo repetitivo se hace más rápido con un agente. Para eso está la carpeta [`SKILL`](SKILL), que trae las instrucciones (`SKILL.md`) y la plantilla en blanco (`template.html`). Le enseña a tu agente a usar Tiza y a preparar el material de una unidad completa en un solo archivo.
+
+> [!NOTE]
+> Es un primer boceto, así que puede cambiar.
+
+1. Copia la carpeta `SKILL` en tu computador y cámbiale el nombre a `tiza`, porque algunas aplicaciones piden que coincida con el nombre de la skill.
+2. Comprímela en un `.zip`.
+3. Carga el `.zip` en tu aplicación de IA, en la sección de skills.
+4. Envíale los datos de la unidad:
+
+```text
+Carrera: Técnico en Enfermería
+Asignatura: Farmacología
+Aprendizajes esperados: <uno o varios>
+Contenido: <todos los temas de la unidad>
+Cantidad de actividades: 1 | 3 | 1
+```
+
+5. Revisa el resultado: el contenido, las actividades propuestas y los datos que hayan quedado como `Por completar`.
+6. Agrega o edita encima, por tu cuenta o con el agente.
+
+La cantidad de actividades corresponde a inicio, intermedias y final, en ese orden.
 
 ## Licencia
 
