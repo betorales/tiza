@@ -12,3 +12,6 @@ Desktop.ini
 # Configuración local de Claude Code
 .claude/settings.local.json
 CLAUDE.local.md
+
+# zip
+*.zip

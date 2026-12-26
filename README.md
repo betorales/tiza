@@ -105,6 +105,9 @@ Incorporamos todo dentro de `section` porque permite mantener más legible el c�
 > [!NOTE]
 > Denominamos «objeto» a cualquier cosa que se utilice como representación de algo. Tiza usa Mermaid, Swiper, SVG (y lo que venga en el futuro), por lo que nombrarlo «imagen» hubiese sido un error conceptual.
 
+> [!IMPORTANT]
+> En `.text-object-1x1`, el `h2` y el `.object` van antes de `.text`. Así, en pantallas grandes el título ocupa todo el ancho y el texto rodea al objeto. En los otros dos formatos, el `h2` va dentro de `.text` y el `.object` va al final.
+
 Recuerda que también están los contenedores de las herramientas externas, que ya se adaptan a nuestros estilos: `pre.mermaid` y `div.swiper`. Ambos van dentro de `.object`.
 
 ### Componentes
@@ -124,10 +127,9 @@ El trabajo repetitivo se hace más rápido con un agente. Para eso está la carp
 > [!NOTE]
 > Es un primer boceto, así que puede cambiar.
 
-1. Copia la carpeta `SKILL` en tu computador y cámbiale el nombre a `tiza`, porque algunas aplicaciones piden que coincida con el nombre de la skill.
-2. Comprímela en un `.zip`.
-3. Carga el `.zip` en tu aplicación de IA, en la sección de skills.
-4. Envíale los datos de la unidad:
+1. Descarga [`tiza.zip`](https://github.com/betorales/tiza/releases/latest/download/tiza.zip).
+2. Cárgalo en tu aplicación de IA, en la sección de skills. No necesitas descomprimirlo.
+3. Envíale los datos de la unidad:
 
 ```text
 Carrera: Técnico en Enfermería
@@ -137,10 +139,17 @@ Contenido: <todos los temas de la unidad>
 Cantidad de actividades: 1 | 3 | 1
 ```
 
-5. Revisa el resultado: el contenido, las actividades propuestas y los datos que hayan quedado como `Por completar`.
-6. Agrega o edita encima, por tu cuenta o con el agente.
+4. Revisa el resultado: el contenido, las actividades propuestas y los datos que hayan quedado como `Por completar`.
+5. Agrega o edita encima, por tu cuenta o con el agente.
 
 La cantidad de actividades corresponde a inicio, intermedias y final, en ese orden.
+
+> [!TIP]
+> Si modificas la skill, crea tu propio `.zip`: copia la carpeta `SKILL`, cámbiale el nombre a `tiza` y comprímela. Algunas aplicaciones piden que la carpeta se llame igual que la skill.
+
+## Versiones
+
+Revisa qué trae cada versión en el [CHANGELOG](CHANGELOG.md).
 
 ## Licencia
 

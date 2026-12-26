@@ -41,7 +41,7 @@ No preguntes por lo demás; resuélvelo así y cuéntalo al entregar:
 ## Crear el material
 
 1. Copia `template.html` con un nombre derivado del título, en minúsculas, sin tildes y con guiones (`ciclo-del-agua.html`). No edites la plantilla original ni sobrescribas una clase existente.
-2. En la copia, cambia el `<title>` y reemplaza el comentario `<!-- Insert content here -->` por el contenido.
+2. En la copia, cambia el `<title>` y reemplaza el comentario `<!-- Insert your content here -->` por el contenido.
 3. Conserva `<style>` y todos los `<script>`. Contienen el diseño y el dibujo de diagramas, y ya están ajustados para proyector, celular y modo oscuro.
 4. Arma la clase en este orden:
 
@@ -215,7 +215,7 @@ Para las ideas de cierre, agrega `key-takeaways` a una de ellas: `class="text-ob
 </div>
 ```
 
-Va dentro de `.object`, porque de ahí toma su tamaño. Ya está inicializado: no agregues otro script. Una idea breve por tarjeta.
+Va dentro de `.object`, porque de ahí toma su tamaño. Ya está inicializado: no agregues otro script. Una idea breve por tarjeta, de 25 palabras o menos: en el celular, lo que no cabe se corta.
 
 ### Alpine.js
 
@@ -260,7 +260,7 @@ Pregunta de alternativas:
 
 ## Antes de entregar
 
-- El `<title>` ya no dice `Mostrador de Tiza` y no queda `Insert content here`.
+- El `<title>` ya no dice `Template` y no queda `Insert your content here`.
 - `<style>` y los `<script>` están intactos, salvo cambios de estilo pedidos.
 - Hay un solo `h1`, y los `name` e `id` no se repiten.
 - `.info` tiene cinco `p` y cada `.instructions`, tres.
