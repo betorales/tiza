@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Mostrador de Tiza</title>
+
+   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.css"/>
+
+   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/open-sans@5/400.css" />
+   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/open-sans@5/400-italic.css" />
+   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/recursive@5/index.css" />
+
+   <script>
+      // Keeps your place when the page reloads (Live Preview reloads it on every edit)
+      history.scrollRestoration = "manual";
+      {
+         const KEY = "tiza-scroll:" + location.pathname;
+         const root = document.documentElement;
+         const navType = performance.getEntriesByType("navigation")[0]?.type;
+         let place = null;
+
+         if (navType === "reload" || navType === "back_forward") {
+            try { place = JSON.parse(sessionStorage.getItem(KEY)); } catch {}
+            root.classList.add("loading");
+            setTimeout(() => root.classList.remove("loading"), 1500);
+         }
+
+         const keepPlace = new ResizeObserver(() => {
+            const section = place && document.querySelectorAll("body > section")[place.index];
+            if (section) window.scrollBy({top: section.getBoundingClientRect().top - place.top, behavior: "instant"});
+         });
+         keepPlace.observe(root);
+
+         for (const type of ["wheel", "touchstart", "pointerdown", "mousedown", "keydown"]) {
+            window.addEventListener(type, () => { place = null; keepPlace.disconnect(); }, {passive: true, capture: true});
+         }
+
+         window.addEventListener("pagehide", () => {
+            if (!place) {
+               let most = 0;
+               document.querySelectorAll("body > section").forEach((section, index) => {
+                  const {top, bottom} = section.getBoundingClientRect();
+                  const visible = Math.min(bottom, innerHeight) - Math.max(top, 0);
+                  if (visible > most) { most = visible; place = {index, top}; }
+               });
+            }
+            try { sessionStorage.setItem(KEY, JSON.stringify(place)); } catch {}
+         });
+      }
+   </script>
+
+   <style>
+      :root{
+         /* Follows the system. To force one mode, leave only "light" or only "dark" */
+         color-scheme: light dark;
+
+         --bg: light-dark(rgb(244, 251, 255), rgb(13, 24, 30));
+         --stage-bg: light-dark(rgb(229, 236, 240), rgb(29, 40, 47));
+         --text: light-dark(black, rgb(226, 233, 237));
+         --border: light-dark(black, rgb(150, 160, 166));
+         --code-bg: light-dark(rgb(218, 218, 218), rgb(75, 81, 84));
+
+         --text-size: clamp(1rem, 0.7955rem + 0.9091vw, 2.5rem);
+
+         /* Reading width: ~85 characters of body text */
+         --read-w: calc(var(--text-size) * 44);
+
+         --bq-note: rgb(94, 110, 124);
+         --bq-note-bg: light-dark(rgb(238, 244, 250), rgb(31, 39, 48));
+         --bq-important: rgb(127, 79, 182);
+         --bq-important-bg: light-dark(rgb(246, 240, 255), rgb(44, 32, 58));
+         --bq-warning: rgb(151, 92, 22);
+         --bq-warning-bg: light-dark(rgb(253, 241, 230), rgb(50, 35, 20));
+         --bq-tip: rgb(46, 146, 57);
+         --bq-tip-bg: light-dark(rgb(230, 250, 229), rgb(26, 44, 26));
+
+         --warm-up-bg: light-dark(rgb(243, 178, 179), rgb(89, 42, 45));
+         --hands-on-bg: light-dark(rgb(241, 241, 172), rgb(61, 61, 24));
+         --wrap-up-bg: light-dark(rgb(190, 233, 181), rgb(41, 66, 36));
+
+         --takeaways-bg: light-dark(rgb(223, 207, 249), rgb(67, 47, 93));
+         --slide-odd-bg: light-dark(rgb(193, 174, 255), rgb(82, 60, 135));
+         --slide-even-bg: light-dark(rgb(255, 189, 221), rgb(115, 51, 86));
+
+         /* All separations derive from --space: 16px on phones, up to 32px on projectors */
+         --space: clamp(1rem, 0.85rem + 0.5vw, 2rem);
+         --space-sm: calc(var(--space) / 2);
+         --space-lg: calc(var(--space) * 2);
+
+         --borderRadius: 15px;
+
+         --label-size: clamp(1rem, 0.8381rem + 0.7197vw, 2.1875rem);
+
+         --caption-size: clamp(1rem, 0.9591rem + 0.1818vw, 1.25rem);
+      }
+
+      html.loading body{visibility: hidden;}
+
+      body{background-color: var(--bg); color: var(--text); margin: 0; font-family: Verdana, Geneva, Tahoma, sans-serif;}
+      
+      footer{
+         height: 50px;
+         display: flex;
+         place-content: center center;
+         text-align: center;
+         gap: 10px;
+         >p{line-height: 0; display: flex; align-items: center;}
+      }
+
+      @scope (body) to (svg){
+         *, *::before, *::after{margin: 0; padding: 0;}
+         *::-webkit-scrollbar{display: none;}
+         ::before{font-weight: 700;}
+         display: flex;
+         flex-direction: column;
+         gap: var(--space-lg);
+         padding-block: var(--space);
+         scrollbar-width: none;
+
+         /* Calculated for Verdana, between 360px and 3000px wide: recalculate them if you change the font */
+         h1{font-size: clamp(2.5rem, 1.9034rem + 2.6515vw, 6.875rem); text-align: center;}
+         h2{font-size: clamp(2.1875rem, 1.7188rem + 2.0833vw, 5.625rem);}
+         h3{font-size: clamp(2.1875rem, 1.8892rem + 1.3258vw, 4.375rem);}
+         h1, h2, h3{max-width: 100%; overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 14 5 5;}
+         p, table, a, ul, ol, li, code{font-size: var(--text-size); line-height: 1.5;}
+         figcaption{font-size: var(--caption-size); line-height: 1.5; text-align: center; width: 100%;}
+         code{background-color: var(--code-bg); padding: 0 5px; border-radius: var(--borderRadius);}
+         ul, ol{padding-inline-start: 1.5em;}
+         table{border-collapse: separate; overflow-x: auto; display: block; white-space: nowrap;}
+         th, td{border: 1px solid var(--border); border-radius: var(--borderRadius); padding: 0 10px;}
+         blockquote{border-radius: var(--borderRadius);}
+         pre{max-width: 100%; overflow-x: auto;}
+         /* The line break before </pre> would add an empty line */
+         pre:has(> code){white-space: normal;}
+         pre > code{white-space: pre;}
+
+         /* Phones and tablets: the bar shows what can be swiped sideways */
+         @media screen and (max-width: 1023px){
+            :is(pre, table)::-webkit-scrollbar{display: block; width: 12px; height: 12px;}
+            :is(pre, table)::-webkit-scrollbar-thumb{background: color-mix(in srgb, var(--text) 45%, transparent) content-box; border: 3px solid transparent; border-radius: 6px;}
+         }
+
+         @media screen and (min-width: 1024px){
+            table{display: table; white-space: normal; max-width: 100%; margin-inline: auto;}
+            th, td{overflow: auto; text-overflow: ellipsis; word-wrap: break-word;}
+         }
+
+         :where(section:not([class]), .text, .activity, [x-data], [x-show]) > * + *{margin-top: var(--space);}
+         :where(section:not([class]), .text, .activity) > * + :is(h2, h3){margin-top: var(--space-lg);}
+         :where(section:not([class]), .text, .activity) > :is(h2, h3) + *{margin-top: var(--space-sm);}
+         .instructions > * + *{margin-top: var(--space-sm);}
+
+         section{padding: 0 var(--space); height: 100%;}
+         section:not(.info){width: 100%; max-width: calc(var(--read-w) + 2 * var(--space)); margin-inline: auto; box-sizing: border-box;}
+
+         section.info{
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, max-content));
+            justify-content: center;
+            justify-items: center;
+            align-items: center;
+            gap: var(--space-sm) var(--space-lg);
+            text-align: center;
+            >p:last-child{grid-column: 1 / -1;}
+         }
+
+         section.info > p:nth-child(1)::before{content: "🧑🏻‍🏫"; margin-right: 10px;}
+         section.info > p:nth-child(2)::before{content: "📚"; margin-right: 10px;}
+         section.info > p:nth-child(3)::before{content: "🏫"; margin-right: 10px;}
+         section.info > p:nth-child(4)::before{content: "🧑🏻‍🎓"; margin-right: 10px;}
+         section.info > p:nth-child(5)::before{content: "🗓️"; margin-right: 10px;}
+
+         section.outcomes{
+            display: flex;
+            flex-direction: column;
+            gap: var(--space);
+            > .learning-outcomes::before,
+            > .aims::before{display: block; width: fit-content; margin-bottom: var(--space-sm); border: 1px solid var(--border); border-radius: var(--borderRadius); padding: 5px;}
+            > .learning-outcomes::before{content: "💡 Aprendizajes esperados"; font-size: var(--label-size);}
+            > .aims::before{content: "🎯 Objetivos"; font-size: var(--label-size);}
+         }
+         
+         section.text-object-1x1,
+         section.text-object-9x16,
+         section.text-object-16x9{
+            --object-max-h: 90svh;
+            --media-max-h: var(--object-max-h);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--space);
+            > .text{min-width: 0; max-width: 100%;}
+            > .object{align-content: center; overflow-x: auto; aspect-ratio: var(--ratio); width: min(100%, var(--media-max-h) * var(--ratio));}
+            > .object:has(> figure){aspect-ratio: auto;}
+            &:has(> .object > figure > figcaption:not(:empty)){--media-max-h: calc(var(--object-max-h) - 2 * 1.5 * var(--caption-size) - var(--space-sm));}
+         }
+         section.text-object-16x9{--ratio: 16 / 9;}
+         section.text-object-1x1{--ratio: 1 / 1; --share: 45%;}
+         section.text-object-9x16{--ratio: 9 / 16;}
+
+         section.text-object-16x9,
+         section.text-object-9x16{
+            --stage-pad: var(--space);
+            --media-max-h: calc(var(--object-max-h) - 2 * var(--stage-pad));
+            &:has(> .object > figure > figcaption:not(:empty)){--media-max-h: calc(var(--object-max-h) - 2 * var(--stage-pad) - 2 * 1.5 * var(--caption-size) - var(--space-sm));}
+            > .text{width: 100%;}
+            > .object{
+               width: 100%;
+               aspect-ratio: auto;
+               box-sizing: border-box;
+               padding: var(--stage-pad);
+               background-color: var(--stage-bg);
+               border-radius: var(--borderRadius);
+               display: flex;
+               justify-content: center;
+               align-items: center;
+            }
+            > .object > *{width: min(100%, var(--media-max-h) * var(--ratio));}
+            > .object > .swiper{height: auto; aspect-ratio: var(--ratio);}
+            > .object > pre.mermaid{background-color: transparent;}
+         }
+
+         .object > figure{display: flex; flex-direction: column; gap: var(--space-sm);}
+         .object > figure > :not(figcaption){display: block; width: 100%; height: auto; aspect-ratio: var(--ratio); object-fit: contain;}
+         .object > figure > figcaption:empty{display: none;}
+
+         section.key-takeaways{padding-block: var(--space); background-color: var(--takeaways-bg); border-radius: var(--borderRadius);}
+
+         /* Below 1800px the 5 items don't fit in one row */
+         @media screen and (min-width: 1800px){
+            section.info{
+               width: 90%;
+               margin: 0 auto;
+               display: flex;
+               flex-direction: row;
+               justify-content: space-evenly;
+               gap: 0;
+               overflow: auto;
+               text-align: left;
+               >p{text-wrap: nowrap; padding: 0 15px;}
+            }
+         }
+
+         @media screen and (min-width: 1024px){
+            section.outcomes{
+               flex-direction: row;
+               gap: var(--space-lg);
+               > div{flex: 1;}
+            }
+            
+            section.text-object-1x1{
+               flex-direction: row;
+               gap: var(--space-lg);
+               > .text{flex: 1 1 0; align-self: flex-start;}
+               > .object{flex: none; width: min(var(--share), var(--media-max-h) * var(--ratio));}
+            }
+         }
+      }
+
+      section.warm-up,
+      section.hands-on,
+      section.wrap-up{
+         --label-h: calc(var(--label-size) * 1.2 + 10px);
+         position: relative;
+         display: flex;
+         flex-direction: column;
+         gap: var(--space);
+         margin-top: calc(var(--label-h) / 2);
+         padding-block: calc(var(--label-h) / 2 + var(--space-sm)) var(--space);
+         border-radius: var(--borderRadius);
+         
+         &::before{
+            position: absolute;
+            top: calc(var(--label-h) / -2);
+            line-height: 1.2;
+            left: 0;
+            padding: 5px;
+            border-radius: var(--borderRadius);
+         }
+      }
+      section.warm-up{
+         background-color: var(--warm-up-bg);
+         &::before{content: "😵‍💫 Actividad de inicio"; background-color: var(--warm-up-bg); font-size: var(--label-size);}
+      }
+      section.hands-on{
+         background-color: var(--hands-on-bg);
+         &::before{content: "🤔 Actividad intermedia"; background-color: var(--hands-on-bg); font-size: var(--label-size);}
+      }
+      section.wrap-up{
+         background-color: var(--wrap-up-bg);
+         &::before{content: "🥳 Actividad de cierre"; background-color: var(--wrap-up-bg); font-size: var(--label-size);}
+      }
+
+      .instructions p:nth-child(1)::before{content: "🙋🏻‍♀️🙋🏻‍♂️ Formato: ";}
+      .instructions p:nth-child(2)::before{content: "⏰ Tiempo: ";}
+      .instructions p:nth-child(3)::before{content: "📝 Instrucciones: ";}
+
+      @media screen and (min-width: 1024px){
+         section.warm-up,
+         section.hands-on,
+         section.wrap-up{
+            display: grid;
+            grid-template-areas:
+               "title instructions"
+               "activity activity";
+            gap: var(--space);
+            grid-template-columns: repeat(2,1fr);
+            align-items: center;
+            > .title{grid-area: title; width: 100%; text-align: center;}
+            > .instructions{grid-area: instructions; text-align: left; width: 100%;}
+            > .activity{grid-area: activity; width: 100%;}
+         }
+      }
+
+      .btn{border-radius: var(--borderRadius); width: 100%; height: 50px; margin-inline: auto; display: flex; justify-content: center; align-items: center; border: none; font-family: inherit; font-size: var(--label-size);}
+
+      .bq{border-radius: var(--borderRadius); border: 1px solid var(--bq-color); border-left-width: 5px; background-color: var(--bq-bg); padding: var(--space-sm) var(--space); display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-sm); width: 100%; box-sizing: border-box;}
+      .bq::before{background: var(--bq-color); border-radius: var(--borderRadius); padding: 2px 10px; font-size: var(--label-size); font-weight: 700; color: white;}
+
+      .bq--note{--bq-color: var(--bq-note); --bq-bg: var(--bq-note-bg);}
+      .bq--note::before{content: "📌 Nota"; --bq-color: var(--bq-note);}
+
+      .bq--important{--bq-color: var(--bq-important); --bq-bg: var(--bq-important-bg);}
+      .bq--important::before{content: "‼️ Importante";}
+
+      .bq--warning{--bq-color: var(--bq-warning); --bq-bg: var(--bq-warning-bg);}
+      .bq--warning::before{content: "⚠️ Precaución";}
+
+      .bq--tip{--bq-color: var(--bq-tip); --bq-bg: var(--bq-tip-bg);}
+      .bq--tip::before{content: "💡 Consejo"; --bq-color: var(--bq-tip);}
+      
+      @media screen and (min-width: 1024px){
+         .btn{width: 30%; height: 30px;}
+      }
+
+      pre.mermaid{overflow: auto; border-radius: var(--borderRadius); background-color: var(--bg);}
+      pre.mermaid svg{width: 200%;}
+
+      @media screen and (max-width: 1023px){
+         section[class*="text-object"] > .object:has(> pre.mermaid){aspect-ratio: auto;}
+      }
+
+      @media screen and (min-width: 1024px){
+         section.text-object-16x9 > .object > pre.mermaid,
+         section.text-object-9x16 > .object > pre.mermaid,
+         section.text-object-1x1 > .object > pre.mermaid{
+            aspect-ratio: var(--ratio);
+            > svg{width: 100%; height: 100%; max-width: none !important;}
+         }
+         pre.mermaid{align-content: center; width: 100%;}
+         pre.mermaid svg{width: 100%; align-content: center; }
+         .object > pre.mermaid{height: 100%;}
+      }
+
+      :root{view-transition-name: none; --diagram-blur: 10px; --diagram-time: 1000ms;}
+      ::view-transition{pointer-events: none;}
+      ::view-transition-group(*){animation: none;}
+      ::view-transition-old(*), ::view-transition-new(*){height: 100%; object-fit: contain;}
+      ::view-transition-old(*){animation: diagram-out var(--diagram-time) ease both;}
+      ::view-transition-new(*){animation: diagram-in var(--diagram-time) ease both;}
+      @keyframes diagram-out{
+         40%{opacity: 1; filter: blur(var(--diagram-blur));}
+         60%, 100%{opacity: 0; filter: blur(var(--diagram-blur));}
+      }
+      @keyframes diagram-in{
+         0%, 40%{opacity: 0; filter: blur(var(--diagram-blur));}
+         60%{opacity: 1; filter: blur(var(--diagram-blur));}
+      }
+      @media (prefers-reduced-motion: reduce){
+         ::view-transition-old(*), ::view-transition-new(*){animation: none;}
+         ::view-transition-old(*){display: none;}
+      }
+
+      .object > .swiper{width: 100%; height: 100%; overflow: auto;}
+      .swiper-slide{border-radius: 0 var(--borderRadius) 0; text-align: center; align-content: center;}
+      .swiper-slide:nth-child(odd){background-color: var(--slide-odd-bg);}
+      .swiper-slide:nth-child(even){background-color: var(--slide-even-bg);}
+   </style>
+</head>
+<body>
+   <h1>Mostrador de Tiza</h1>
+   <section class="info">
+      <p>Creador de tiza</p>
+      <p>Plantilla de tiza</p>
+      <p>Tiza</p>
+      <p>Docentes que usarán Tiza</p>
+      <p>Hoy y para siempre</p>
+   </section>
+
+   <section class="outcomes">
+      <div class="learning-outcomes">
+         <ul>
+            <li>Diseña una clase usando la plantilla de Tiza para favorecer la gamificación</li>
+         </ul>
+      </div>
+      <div class="aims">
+         <ul>
+            <li>Conocer el uso de los diferentes componentes</li>
+            <li>Aprender a utilizar la plantilla de Tiza</li>
+            <li>Combinar textos, objetos y actividades para armar tu propia clase</li>
+         </ul>
+      </div>
+   </section>
+
+   <section>
+      <h2>Antes de comenzar: dos bloques de código</h2>
+      <p>Ya viste que debajo del título hay un contenedor horizontal pequeño y otro en donde se muestran los objetivos de la clase.</p>
+      <p>El primer bloque horizontal directamente debajo del título es <code>section.info</code>. Son 5 <code>p</code> que corresponden a:</p>
+      <ul>
+         <li>Datos del docente</li>
+         <li>La asignatura</li>
+         <li>La institución</li>
+         <li>El curso a quienes se dicta</li>
+         <li>La fecha</li>
+      </ul>
+      <p><strong>Te dejamos el código para copiar:</strong></p>
+      <pre>
+<code>&lt;section class="info"&gt;
+   &lt;!-- Your p's go here --&gt;
+&lt;/section&gt;</code>
+      </pre>
+      <p>Luego, está el recuadro de los objetivos que es <code>section.outcomes</code></p>
+      <p><strong>Te dejamos el código para copiar:</strong></p>
+      <pre>
+<code>&lt;section class="outcomes"&gt;
+   &lt;div class="learning-outcomes"&gt;
+      &lt;!-- Your content goes here --&gt;
+   &lt;/div&gt;
+   &lt;div class="aims"&gt;
+      &lt;!-- Your content goes here --&gt;
+   &lt;/div&gt;
+&lt;/section&gt;</code>
+      </pre>
+   </section>
+
+   <section class="warm-up">
+      <div class="title">
+         <h2>Primeros pasos</h2>
+      </div>
+      <div class="instructions">
+         <p>Individual o grupal</p>
+         <p>A convenir</p>
+         <p>Lee atentamente el cuadro para comprender cómo se estiliza una actividad de inicio.</p>
+      </div>
+      <div class="activity">
+         <p>Este <code>section</code> con su estilo <code>.warm-up</code> sirve para la actividad de inicio que se quiere desarrollar con los estudiantes.</p>
+         <p>Aquí puedes insertar cualquier cosa dentro: tablas, preguntas, un elemento interactivo, figuras, etc.</p>
+         <p>¿Y los tres <code>p</code> de <code>.instructions</code>? Son el formato, el tiempo y las instrucciones, en ese orden. Las etiquetas con emojis aparecen solitas, así que tú solo escribe el contenido.</p>
+         <p><strong>Te dejamos el código para copiar:</strong></p>
+         <pre>
+<code>&lt;section class="warm-up"&gt;
+   &lt;div class="title"&gt;
+      &lt;!-- Your title goes here --&gt;
+   &lt;/div&gt;
+   &lt;div class="instructions"&gt;
+      &lt;p&gt;&lt;/p&gt;
+      &lt;p&gt;&lt;/p&gt;
+      &lt;p&gt;&lt;/p&gt;
+   &lt;/div&gt;
+   &lt;div class="activity"&gt;
+      &lt;!-- Your activity goes here --&gt;
+   &lt;/div&gt;
+&lt;/section&gt;</code>
+         </pre>
+      </div>
+   </section>
+
+   <section>
+      <h2>Section: nuestra base para todo</h2>
+      <p>Lo siguiente está escrito dentro de una etiqueta <code>section</code>. La utilizamos para organizar todos nuestros estilos. Este en particular viene al natural, sin ninguna clase extra, pero los que aprenderás más abajo sí tienen estilos propios.</p>
+      <p>Cada vez que debas crear algo, debes utilizar <code>section</code> como contenedor padre. Si solo necesitas texto, déjalo así; si quieres algo más, súmale alguno de los estilos que vas a ver muy pronto.</p>
+      <p>Puedes usar un <code>h2</code> o <code>h3</code> dentro para separar el contenido, además de los <code>blockquote</code> para indicar otras ideas.</p>
+      
+      <p><strong>Te dejamos el código para copiar:</strong></p>
+      <pre>
+<code>&lt;section&gt;
+   &lt;!-- Your content goes here --&gt;
+&lt;/section&gt;</code></pre>
+   <blockquote class="bq bq--important">
+      <p>Solo usa <code>h1</code> para el título principal de la clase</p>
+   </blockquote>
+   </section>
+
+   <section>
+      <h2>Una breve explicación antes de continuar</h2>
+      <p>Abajo hablaremos de los 3 layouts que vas a usar muchas veces. Hay que aclarar algunas cosas:</p>
+      <ol>
+         <li>Dentro del <code>.object</code> recomendamos usar ilustraciones <code>.svg</code> porque permiten la correcta visualización en distintos dispositivos, sin perder calidad.</li>
+         <li>Al insertar una ilustración, se debe hacer dentro de <code>figure</code> incluyendo <code>figcaption</code> para mostrar una leyenda.</li>
+      </ol>
+   </section>
+
+   <section class="text-object-1x1">
+      <div class="text">
+         <h2>Texto + objeto 1:1</h2>
+         <p>Como dijimos, la base de todo es <code>section</code> y sus estilos. El primero que vas a aprender es <code>section.text-object-1x1</code>. Este permite incorporar texto y un objeto cuadrado (esto por su relación de aspecto).</p>
+         <p><strong>Te dejamos el código para copiar:</strong></p>
+      <pre>
+<code>&lt;section class="text-object-1x1"&gt;
+   &lt;div class="text"&gt;
+      &lt;!-- Your content goes here --&gt;
+   &lt;/div&gt;
+   &lt;div class="object"&gt;
+      &lt;!-- Your content goes here --&gt;
+   &lt;/div&gt;
+&lt;/section&gt;</code></pre>
+      <blockquote class="bq bq--tip">
+         <p>Dentro del <code>div.object</code> puedes integrar cualquiera de las tecnologías que incorpora esta plantilla. Lo veremos más adelante.</p>
+      </blockquote>
+
+      <blockquote class="bq bq--note">
+         <p>Si te diste cuenta, este y el de arriba también son componentes y te dejaremos el código más adelante para que lo copies.</p>
+      </blockquote>
+      </div>
+      <div class="object">
+         <figure>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+               <defs>
+                 <linearGradient id="bgGrad11" x1="0%" y1="0%" x2="100%" y2="100%">
+                   <stop offset="0%" stop-color="#4158D0" />
+                   <stop offset="50%" stop-color="#C850C0" />
+                   <stop offset="100%" stop-color="#FFCC70" />
+                 </linearGradient>
+             
+                 <linearGradient id="elemGrad11" x1="0%" y1="0%" x2="100%" y2="0%">
+                   <stop offset="0%" stop-color="#ffffff" stop-opacity="0.3" />
+                   <stop offset="100%" stop-color="#ffffff" stop-opacity="0.05" />
+                 </linearGradient>
+             
+                 <filter id="glow11">
+                   <feGaussianBlur stdDeviation="20" result="blur" />
+                   <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                 </filter>
+               </defs>
+             
+               <rect width="100%" height="100%" fill="url(#bgGrad11)" />
+             
+               <circle cx="180" cy="180" r="160" fill="url(#elemGrad11)" filter="url(#glow11)" />
+               <circle cx="820" cy="820" r="190" fill="url(#elemGrad11)" filter="url(#glow11)" />
+               <rect x="780" y="120" width="150" height="150" rx="35" transform="rotate(45 855 195)" fill="url(#elemGrad11)" />
+               <rect x="100" y="750" width="120" height="120" rx="25" transform="rotate(15 160 810)" fill="url(#elemGrad11)" />
+             
+               <g transform="translate(500, 500)">
+                 <circle cx="0" cy="0" r="120" fill="none" stroke="#ffffff" stroke-width="4" stroke-dasharray="15 10" opacity="0.6">
+                   <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="20s" repeatCount="indefinite" />
+                 </circle>
+                 
+                 <circle cx="0" cy="0" r="90" fill="#ffffff" fill-opacity="0.15" />
+                 <circle cx="0" cy="0" r="90" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.8" />
+             
+                 <path d="M-35,-20 L35,-20 C43.28,-20 50,-13.28 50,-5 L50,35 C50,43.28 43.28,50 35,50 L-35,50 C-43.28,50 -50,43.28 -50,35 L-50,-5 C-50,-13.28 -43.28,-20 -35,-20 Z" fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" />
+                 <path d="M-40,35 L-15,5 L10,30 L25,15 L40,35" fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+                 <circle cx="-15" cy="-5" r="8" fill="#ffffff" />
+               </g>
+             
+               <text x="500" y="680" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="600" text-anchor="middle" letter-spacing="4" opacity="0.9">
+                 1 : 1
+               </text>
+             </svg>
+            <figcaption></figcaption>
+         </figure>
+      </div>
+   </section>
+
+   <section class="text-object-16x9">
+      <div class="text">
+         <h2>Texto + objeto 16:9</h2>
+         <p>El segundo que vas a aprender es <code>.text-object-16x9</code> que permite insertar un objeto en formato horizontal.</p>
+         <p><strong>Te dejamos el código para copiar:</strong></p>
+         <pre>
+<code>&lt;section class="text-object-16x9"&gt;
+   &lt;div class="text"&gt;
+      &lt;!-- Your content goes here --&gt;
+   &lt;/div&gt;
+   &lt;div class="object"&gt;
+      &lt;!-- Your content goes here --&gt;
+   &lt;/div&gt;
+&lt;/section&gt;</code>
+         </pre>
+      </div>
+      <div class="object">
+         <figure>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
+               <defs>
+                  <linearGradient id="bgGrad169" x1="0%" y1="0%" x2="100%" y2="100%">
+                     <stop offset="0%" stop-color="#4158D0" />
+                     <stop offset="50%" stop-color="#C850C0" />
+                     <stop offset="100%" stop-color="#FFCC70" />
+                  </linearGradient>
+                  
+                  <linearGradient id="elemGrad169" x1="0%" y1="0%" x2="100%" y2="0%">
+                     <stop offset="0%" stop-color="#ffffff" stop-opacity="0.3" />
+                     <stop offset="100%" stop-color="#ffffff" stop-opacity="0.05" />
+                  </linearGradient>
+                  
+                  <filter id="glow169">
+                     <feGaussianBlur stdDeviation="20" result="blur" />
+                     <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                  </filter>
+               </defs>
+               
+               <rect width="100%" height="100%" fill="url(#bgGrad169)" />
+               
+               <circle cx="250" cy="150" r="180" fill="url(#elemGrad169)" filter="url(#glow169)" />
+               <circle cx="1350" cy="750" r="220" fill="url(#elemGrad169)" filter="url(#glow169)" />
+               <rect x="1300" y="150" width="180" height="180" rx="45" transform="rotate(45 1390 240)" fill="url(#elemGrad169)" />
+               <rect x="150" y="650" width="140" height="140" rx="30" transform="rotate(15 220 720)" fill="url(#elemGrad169)" />
+               
+               <g transform="translate(800, 450)">
+                  <circle cx="0" cy="0" r="120" fill="none" stroke="#ffffff" stroke-width="4" stroke-dasharray="15 10" opacity="0.6">
+                     <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="20s" repeatCount="indefinite" />
+                  </circle>
+                  
+                  <circle cx="0" cy="0" r="90" fill="#ffffff" fill-opacity="0.15" />
+                  <circle cx="0" cy="0" r="90" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.8" />
+                  
+                  <path d="M-35,-20 L35,-20 C43.28,-20 50,-13.28 50,-5 L50,35 C50,43.28 43.28,50 35,50 L-35,50 C-43.28,50 -50,43.28 -50,35 L-50,-5 C-50,-13.28 -43.28,-20 -35,-20 Z" fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" />
+                  <path d="M-40,35 L-15,5 L10,30 L25,15 L40,35" fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+                  <circle cx="-15" cy="-5" r="8" fill="#ffffff" />
+               </g>
+               
+               <text x="800" y="630" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="600" text-anchor="middle" letter-spacing="4" opacity="0.9">
+                  16 : 9
+               </text>
+            </svg>
+            <figcaption>
+               Aquí inserta la leyenda de la figura
+            </figcaption>
+         </figure>
+      </div>
+   </section>
+
+   <section class="text-object-9x16">
+      <div class="text">
+         <h2>Texto + objeto 9:16</h2>
+         <p>El tercero que vas a aprender es <code>.text-object-9x16</code> que permite insertar un objeto en formato vertical, como la pantalla de un celular.</p>
+         <p><strong>Te dejamos el código para copiar:</strong></p>
+         <pre>
+<code>&lt;section class="text-object-9x16"&gt;
+   &lt;div class="text"&gt;
+      &lt;!-- Your content goes here --&gt;
+   &lt;/div&gt;
+   &lt;div class="object"&gt;
+      &lt;!-- Your content goes here --&gt;
+   &lt;/div&gt;
+&lt;/section&gt;</code>
+         </pre>
+         <blockquote class="bq bq--note">
+            <p>Es posible que veas bastante espacio vacío a los lados del objeto. Esto es normal en pantallas grandes (por ejemplo, un laptop): el objeto es alto y angosto, y queda centrado sobre una franja que ocupa todo el ancho. No te preocupes, no rompiste nada.</p>
+         </blockquote>
+      </div>
+      <div class="object">
+         <figure>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1600">
+               <defs>
+                 <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                   <stop offset="0%" stop-color="#4158D0" />
+                   <stop offset="50%" stop-color="#C850C0" />
+                   <stop offset="100%" stop-color="#FFCC70" />
+                 </linearGradient>
+             
+                 <linearGradient id="elemGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                   <stop offset="0%" stop-color="#ffffff" stop-opacity="0.3" />
+                   <stop offset="100%" stop-color="#ffffff" stop-opacity="0.05" />
+                 </linearGradient>
+             
+                 <filter id="glow">
+                   <feGaussianBlur stdDeviation="20" result="blur" />
+                   <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                 </filter>
+               </defs>
+             
+               <rect width="100%" height="100%" fill="url(#bgGrad)" />
+             
+               <circle cx="150" cy="250" r="180" fill="url(#elemGrad)" filter="url(#glow)" />
+               <circle cx="750" cy="1300" r="220" fill="url(#elemGrad)" filter="url(#glow)" />
+               <rect x="600" y="200" width="200" height="200" rx="50" transform="rotate(45 700 300)" fill="url(#elemGrad)" />
+               <rect x="100" y="1100" width="150" height="150" rx="30" transform="rotate(15 175 1175)" fill="url(#elemGrad)" />
+             
+               <g transform="translate(450, 800)">
+                 <circle cx="0" cy="0" r="120" fill="none" stroke="#ffffff" stroke-width="4" stroke-dasharray="15 10" opacity="0.6">
+                   <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="20s" repeatCount="indefinite" />
+                 </circle>
+                 
+                 <circle cx="0" cy="0" r="90" fill="#ffffff" fill-opacity="0.15" backdrop-filter="blur(10px)" />
+                 <circle cx="0" cy="0" r="90" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.8" />
+             
+                 <path d="M-35,-20 L35,-20 C43.28,-20 50,-13.28 50,-5 L50,35 C50,43.28 43.28,50 35,50 L-35,50 C-43.28,50 -50,43.28 -50,35 L-50,-5 C-50,-13.28 -43.28,-20 -35,-20 Z" fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" />
+                 <path d="M-40,35 L-15,5 L10,30 L25,15 L40,35" fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+                 <circle cx="-15" cy="-5" r="8" fill="#ffffff" />
+               </g>
+             
+               <text x="450" y="980" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="600" text-anchor="middle" letter-spacing="4" opacity="0.9">
+                 9 : 16
+               </text>
+             </svg>
+            <figcaption></figcaption>
+         </figure>
+      </div>
+   </section>
+
+   <section class="hands-on">
+      <div class="title">
+         <h2>Ahora, continuemos aprendiendo</h2>
+      </div>
+      <div class="instructions">
+         <p>Individual o grupal</p>
+         <p>A convenir</p>
+         <p>Lee atentamente el cuadro para comprender cómo se estiliza una actividad intermedia.</p>
+      </div>
+      <div class="activity">
+         <p>Este <code>section</code> con su estilo <code>.hands-on</code> sirve para las actividades intermedias que se quieren ejecutar durante la clase con los estudiantes.</p>
+         <p>Al igual que el <code>.warm-up</code>, aquí puedes insertar cualquier cosa dentro: tablas, preguntas, un elemento interactivo, figuras, etc.</p>
+         <p><strong>Te dejamos el código para copiar:</strong></p>
+         <pre>
+<code>&lt;section class="hands-on"&gt;
+   &lt;div class="title"&gt;
+      &lt;!-- Your title goes here --&gt;
+   &lt;/div&gt;
+   &lt;div class="instructions"&gt;
+      &lt;p&gt;&lt;/p&gt;
+      &lt;p&gt;&lt;/p&gt;
+      &lt;p&gt;&lt;/p&gt;
+   &lt;/div&gt;
+   &lt;div class="activity"&gt;
+      &lt;!-- Your activity goes here --&gt;
+   &lt;/div&gt;
+&lt;/section&gt;</code>
+         </pre>
+      </div>
+   </section>
+
+   <section class="text-object-1x1">
+      <div class="text">
+         <h2>Texto + alguna tecnología</h2>
+         <p>Este es un <code>.text-object-1x1</code> y, como dijimos un poco más arriba, puedes utilizar alguna de las tecnologías que están incluidas en esta plantilla.</p>
+         <p>Para este ejemplo usaremos <a href="https://mermaid.js.org" target="_blank">MermaidJS</a> y su diagrama tipo mindmap.</p>
+         <blockquote class="bq bq--tip">
+            <p>Mermaid usa su propio contenedor, <code>pre.mermaid</code>, y lo puedes agregar directamente dentro de <code>div.object</code></p>
+         </blockquote>
+      </div>
+      <div class="object">
+         <pre class="mermaid">
+            mindmap
+            root((Tiza))
+               [Nuestra idea para una plantilla]
+               [Nueva idea. Ahora sí]
+               [Hemos pensado que la gamificación siempre debe ser su objetivo]
+               [Es fácil de usar]
+               [Justa y necesaria]
+               [Seguiremos implementando ideas]
+         </pre>
+      </div>
+   </section>
+
+   <section class="text-object-16x9">
+      <div class="text">
+         <h2>Texto + alguna tecnología</h2>
+         <p>Este es un <code>.text-object-16x9</code> y, como dijimos un poco más arriba, puedes utilizar alguna de las tecnologías que están incluidas en esta plantilla.</p>
+         <p>Para este ejemplo usaremos <a href="https://swiperjs.com" target="_blank">SwiperJS</a> con tarjetas.</p>
+         <blockquote class="bq bq--tip">
+            <p>Swiper usa su propio contenedor, <code>div.swiper</code>, y lo puedes agregar directamente dentro de <code>div.object</code></p>
+         </blockquote>
+      </div>
+      <div class="object">
+         <div class="swiper">
+            <div class="swiper-wrapper">
+               <div class="swiper-slide">
+                  <p>Creemos que Tiza es una opción para facilitar la creación de contenido.</p>
+               </div>
+               <div class="swiper-slide">
+                  <p>La portabilidad es su enfoque: los estudiantes pueden visualizarlo desde su dispositivo móvil, sin descargar un archivo.</p>
+               </div>
+            </div>
+            <div class="swiper-pagination"></div>
+         </div>
+      </div>
+   </section>
+
+   <section>
+      <h2>Algo extra para finalizar</h2>
+      <h3>Otra tecnología más</h3>
+      <p>Usamos <a href="https://alpinejs.dev" target="_blank" rel="noreferrer">AlpineJS</a> para darle un poco más de interactividad a todo</p>
+      <p>Podemos hacer preguntas de alternativas, toggles, dropdowns, etc. Es minimalista (y lo amamos).</p>
+      <div x-data="{ open: false }">
+         <button @click="open = ! open" class="btn">Toggle</button>
+      
+         <div x-show="open" @click.outside="open = false">
+            <p>Aquí pondríamos algo interesante, pero ya no sabemos qué otras cosas colocar</p>
+         </div>
+     </div>
+      <h3>Nuestros cuadros de notas</h3>
+      <blockquote class="bq bq--important">
+         <p>Para lo que nadie se puede perder. Si todo es importante, nada lo es, así que úsalo con cariño.</p>
+      </blockquote>
+      <p><strong>Te dejamos el código para copiar:</strong></p>
+         <pre>
+<code>&lt;blockquote class="bq bq--important"&gt;
+   &lt;!-- Your content goes here --&gt;
+&lt;/blockquote&gt;</code>
+         </pre>
+      <blockquote class="bq bq--warning">
+         <p>Para avisar dónde es fácil tropezar: errores comunes, excepciones y confusiones clásicas.</p>
+      </blockquote>
+      <p><strong>Te dejamos el código para copiar:</strong></p>
+         <pre>
+<code>&lt;blockquote class="bq bq--warning"&gt;
+   &lt;!-- Your content goes here --&gt;
+&lt;/blockquote&gt;</code>
+         </pre>
+      <blockquote class="bq bq--note">
+         <p>Para ese dato extra que complementa la idea sin robarse la película.</p>
+      </blockquote>
+      <p><strong>Te dejamos el código para copiar:</strong></p>
+         <pre>
+<code>&lt;blockquote class="bq bq--note"&gt;
+   &lt;!-- Your content goes here --&gt;
+&lt;/blockquote&gt;</code>
+         </pre>
+      <blockquote class="bq bq--tip">
+         <p>Para trucos y atajos que les harán la vida más fácil a tus estudiantes.</p>
+      </blockquote>
+      <p><strong>Te dejamos el código para copiar:</strong></p>
+         <pre>
+<code>&lt;blockquote class="bq bq--tip"&gt;
+   &lt;!-- Your content goes here --&gt;
+&lt;/blockquote&gt;</code>
+         </pre>
+         <h3>Nuestra tabla (bella, claramente)</h3>
+      <p>Así luce nuestra tabla:</p>
+      <table>
+         <thead>
+            <tr>
+               <th>Primera columna</th>
+               <th>Segunda columna</th>
+               <th>Tercera columna</th>
+               <th>Cuarta columna</th>
+               <th>Quinta columna</th>
+            </thead>
+         </tr>
+         <tbody>
+            <tr>
+               <td>Dato de la primera columna</td>
+               <td>Dato de la segunda columna</td>
+               <td>Dato de la tercera columna</td>
+               <td>Dato de la cuarta columna</td>
+               <td>Dato de la quinta columna</td>
+            </tr>
+         </tbody>
+      </table>
+      <p><strong>Te dejamos el código para copiar:</strong></p>
+         <pre>
+<code>&lt;table&gt;
+   &lt;thead&gt;
+      &lt;!-- Your headers go here --&gt;  
+   &lt;/thead&gt;
+   &lt;tbody&gt;
+      &lt;!-- Your content goes here --&gt;
+   &lt;/tbody&gt;
+&lt;/table&gt;</code>
+         </pre>
+   </section>
+
+   <section class="wrap-up">
+      <div class="title">
+         <h2>Última actividad</h2>
+      </div>
+      <div class="instructions">
+         <p>Individual o grupal</p>
+         <p>A convenir</p>
+         <p>Lee atentamente el cuadro para comprender cómo se estiliza una actividad de cierre.</p>
+      </div>
+      <div class="activity">
+         <p>Este <code>section</code> con su estilo <code>.wrap-up</code> sirve para la actividad de cierre que se quiere desarrollar con los estudiantes.</p>
+         <p>Al igual que <code>.warm-up</code> y <code>.hands-on</code>, aquí puedes insertar cualquier cosa dentro: tablas, preguntas, un elemento interactivo, figuras, etc.</p>
+         <p><strong>Te dejamos el código para copiar:</strong></p>
+         <pre>
+<code>&lt;section class="wrap-up"&gt;
+   &lt;div class="title"&gt;
+      &lt;!-- Your title goes here --&gt;
+   &lt;/div&gt;
+   &lt;div class="instructions"&gt;
+      &lt;p&gt;&lt;/p&gt;
+      &lt;p&gt;&lt;/p&gt;
+      &lt;p&gt;&lt;/p&gt;
+   &lt;/div&gt;
+   &lt;div class="activity"&gt;
+      &lt;!-- Your activity goes here --&gt;
+   &lt;/div&gt;
+&lt;/section&gt;</code>
+         </pre>
+      </div>
+   </section>
+
+   <section class="text-object-16x9 key-takeaways">
+      <div class="text">
+         <h2>Ideas de cierre</h2>
+         <p>Las ideas de cierre están insertas dentro de un <code>section</code> con su estilo propio <code>.key-takeaways</code> combinado con alguno de los estilos que aprendiste anteriormente <code>.text-object-1x1</code>, <code>.text-object-16x9</code> o <code>.text-object-9x16</code>. El estilo <code>.key-takeaways</code> le entrega ese fondo «atractivo» para que los estudiantes no pierdan el foco y queden con las ideas más potentes dentro de su cabeza.</p>
+         <p><strong>Te dejamos el código para copiar:</strong></p>
+         <pre>
+<code>&lt;section class="text-object-16x9 key-takeaways"&gt;
+   &lt;div class="text"&gt;
+      &lt;!-- Your content goes here --&gt;
+   &lt;/div&gt;
+   &lt;div class="object"&gt;
+      &lt;!-- Your content goes here --&gt;
+   &lt;/div&gt;
+&lt;/section&gt;</code>
+         </pre>
+      </div>
+      <div class="object">
+         <pre class="mermaid">
+            mindmap
+            root((Tiza))
+               [Cubrimos todo lo esencial de una clase]
+                  (Actividades)
+                  (Datos básicos)
+                  (Estilos)
+                  (Herramientas para gamificación)
+               [La plantilla ya está organizada con la estructura general]
+                  (Inicio)
+                  (Desarrollo)
+                  (Cierre)
+               [Puedes implementar ideas de muchas formas]
+                  (Combinar estilos)
+                  (Cambiar estilos)
+               [Otras tecnologías hacen esto posible]
+                  (Mermaid)
+                  (Alpine)
+                  (Swiper)
+                  (Y las que vienen en el futuro)
+         </pre>
+      </div>
+   </section>
+
+   <footer>
+      <svg viewBox="0 0 1920 750" xmlns="http://www.w3.org/2000/svg">
+         <linearGradient id="linearGradient1" x1="224.556634" y1="-135.889253" x2="1697.443366" y2="555.889253" gradientUnits="userSpaceOnUse">
+             <stop offset="0.102143" stop-color="#000000" stop-opacity="1"/>
+             <stop offset="0.509546" stop-color="#666666" stop-opacity="1"/>
+             <stop offset="0.897536" stop-color="#000000" stop-opacity="1"/>
+         </linearGradient>
+         <path id="Rounded-Rectangle" fill="url(#linearGradient1)" fill-rule="evenodd" stroke="none" d="M 2 710 C 2 732.09137 19.908609 750 42 750 L 1880 750 C 1902.091431 750 1920 732.09137 1920 710 L 1920 -290 C 1920 -312.091431 1902.091431 -330 1880 -330 L 42 -330 C 19.908609 -330 2 -312.091431 2 -290 Z"/>
+         <linearGradient id="linearGradient2" x1="406.94971" y1="99.047709" x2="1513.050281" y2="651.326298" gradientUnits="userSpaceOnUse">
+             <stop offset="0" stop-color="#7c7c7c" stop-opacity="1"/>
+             <stop offset="0.497793" stop-color="#ffffff" stop-opacity="1"/>
+             <stop offset="1" stop-color="#7c7c7c" stop-opacity="1"/>
+         </linearGradient>
+         <path id="Path-copy" fill="none" stroke="url(#linearGradient2)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" d="M 1877 663.292969 C 1877 663.292969 1805.252563 749.85199 1714.49585 708.663086 C 1645.896606 667.520508 1754.433594 394.103821 1629.156982 395.29364 C 1436.395142 397.124329 1468.909302 712.963928 1422.555054 718.915527 C 1385.340332 718.209961 1209.405273 718.609802 1209.405273 718.609802 C 1209.405273 718.609802 1375.389404 394.572906 1375.389404 394.572906 L 1002.064636 394.453583 L 1000.286133 503.659088 L 1171.841797 503.659088 C 1171.841797 503.659088 1137.362061 571.912109 1090.457764 637.862854 C 1072.992554 662.420227 976.010254 764.115906 865.387878 700.883423 C 792.449463 659.191406 781.798096 541.672546 771.183105 527.431335 C 772.922119 525.530823 801.648926 488.972412 800.713318 465.864105 C 799.603088 438.442505 779.473389 395.076599 717.395874 394.453644 C 649.577332 395.051025 633.748108 439.593384 634.07843 465.864105 C 634.32074 485.134094 656.992859 521.425171 664.66333 525.751099 C 638.55957 558.451538 625.849304 679.449097 501.5 714.51593 C 359.63736 739.23938 196.2323 689.166687 196.2323 689.166687 L 196.2323 394.26181 L 379.464661 394.26181 C 379.464661 394.26181 379.464661 331.848816 379.464661 307.642334 C 379.464661 295.696838 379.464661 271.805939 379.464661 271.805939 L 196.2323 271.805939 L 196.2323 29 C 196.2323 29 155.797455 32.197937 105.292923 64.146545 C 49.197823 99.632019 43 139.366028 43 139.366028 L 43 249.732697"/>
+     </svg>
+
+      <p>Una plantilla hecha con mucho ❤️ para docentes y estudiantes</p>
+   </footer>
+   <script type="module">
+      import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@12/dist/mermaid.esm.min.mjs';
+      const systemDark = matchMedia('(prefers-color-scheme: dark)');
+      const isDark = () => {
+         const modes = getComputedStyle(document.documentElement).colorScheme.split(' ');
+         return modes.includes('dark') && (!modes.includes('light') || systemDark.matches);
+      };
+      // Mermaid's dark theme makes the center and one branch of the mindmaps unreadable
+      const darkFixes = {git0: '#3f5f8a', gitBranchLabel0: '#ffffff', cScale1: '#2f6b5e'};
+      const setTheme = () => mermaid.initialize({startOnLoad: false, suppressErrorRendering: true, theme: isDark() ? 'dark' : 'default', themeVariables: isDark() ? darkFixes : {}});
+      setTheme();
+      const diagrams = [...document.querySelectorAll('pre.mermaid')];
+      const codes = new Map();
+      const keyOf = diagram => `tiza-diagram:${isDark() ? 'dark' : 'light'}:${location.pathname}:${diagrams.indexOf(diagram)}`;
+      const lastValid = diagram => { try { return JSON.parse(sessionStorage.getItem(keyOf(diagram))); } catch { return null; } };
+      const decode = html => { const area = document.createElement('textarea'); area.innerHTML = html; return area.value; };
+
+      async function draw({diagram, code, saved}){
+         diagram.innerHTML = code;
+         diagram.removeAttribute('data-processed'); // Otherwise Mermaid skips the diagrams it already drew
+         try {
+            await mermaid.run({nodes: [diagram]});
+         } catch (error) {
+            console.error(error);
+            diagram.innerHTML = saved?.svg ?? '';
+            return;
+         }
+         try { sessionStorage.setItem(keyOf(diagram), JSON.stringify({code, svg: diagram.innerHTML})); } catch {}
+      }
+
+      async function update(items){
+         const drawAll = async () => { for (const item of items) await draw(item); };
+         if (!document.startViewTransition || !items.some(item => item.saved)) return drawAll();
+
+         const edited = [];
+         for (const {diagram, code, saved} of items){
+            if (saved && saved.code !== code && await mermaid.parse(decode(code), {suppressErrors: true})) edited.push(diagram);
+         }
+         edited.forEach(diagram => diagram.style.viewTransitionName = `diagram-${diagrams.indexOf(diagram)}`);
+         const transition = document.startViewTransition(drawAll);
+         transition.ready.catch(() => {});
+         await transition.finished.catch(console.error);
+         edited.forEach(diagram => diagram.style.viewTransitionName = '');
+      }
+
+      const showPage = () => document.documentElement.classList.remove('loading');
+      // Without its font loaded, Mermaid measures the labels wrong and cuts them off
+      let queue = Promise.all([
+         document.fonts.load('16px "Recursive Variable"').catch(console.error),
+         new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve)),
+      ]);
+      // Mermaid fails on diagrams without a size (e.g. inside a closed Alpine toggle)
+      const drawWhenShown = new ResizeObserver(entries => {
+         const items = entries.filter(entry => entry.contentRect.width > 0).map(({target: diagram}) => {
+            drawWhenShown.unobserve(diagram);
+            if (!codes.has(diagram)) codes.set(diagram, diagram.innerHTML);
+            return {diagram, code: codes.get(diagram), saved: lastValid(diagram)};
+         });
+         if (!items.length) return;
+         items.forEach(({diagram, saved}) => { if (saved) diagram.innerHTML = saved.svg; });
+         queue = queue.then(() => {
+            if (items.every(item => item.saved)) showPage();
+            return update(items);
+         }).catch(console.error).finally(showPage);
+      });
+      diagrams.forEach(diagram => drawWhenShown.observe(diagram));
+
+      systemDark.addEventListener('change', () => {
+         setTheme();
+         diagrams.forEach(diagram => drawWhenShown.observe(diagram));
+      });
+    </script>
+
+   <script src="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.js"></script>
+
+   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+   <script>
+      const swiper = new Swiper('.swiper', {
+         effect: 'cards',
+         pagination:{
+            el:'.swiper-pagination',
+            type: 'bullets',
+         },
+         cardsEffect:{
+            slideShadows: true,
+            perSlideRotate: 4,
+         },
+      });
+   </script>
+</body>
+</html>
