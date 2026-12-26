@@ -2,6 +2,8 @@
 
 Starter kit educativo para crear clases interactivas en un solo archivo HTML, usando Mermaid, Swiper y Alpine.js. Su objetivo es favorecer la gamificación: que tus estudiantes participen, prueben y discutan, en vez de solo mirar la pantalla.
 
+**[Mira Tiza en acción](https://tiza-afgo.onrender.com)**: es la guía interactiva, sin descargar nada.
+
 ## De dónde nace la idea
 
 Cuando comencé a hacer clases, e incluso antes, me preguntaba cómo lograr mayor interactividad en ellas. Mientras exploraba servicios para «avivar» la clase, me vi usando herramientas muy distintas entre sí y entrando y saliendo de la presentación (por ejemplo, para abrir Figma o Excalidraw). Ese ir y venir me distraía a mí y también a mis estudiantes.
