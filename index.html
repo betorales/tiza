@@ -55,6 +55,7 @@
          /* Follows the system. To force one mode, leave only "light" or only "dark" */
          color-scheme: light dark;
 
+         --bg-heading: light-dark( rgba(150, 150, 150, 0.15), rgba(255, 255, 255, 0.15));
          --bg: light-dark(rgb(244, 251, 255), rgb(13, 24, 30));
          --stage-bg: light-dark(rgb(229, 236, 240), rgb(29, 40, 47));
          --text: light-dark(black, rgb(226, 233, 237));
@@ -125,7 +126,9 @@
          h1{font-size: clamp(2.5rem, 1.9034rem + 2.6515vw, 6.875rem); text-align: center;}
          h2{font-size: clamp(2.1875rem, 1.7188rem + 2.0833vw, 5.625rem);}
          h3{font-size: clamp(2.1875rem, 1.8892rem + 1.3258vw, 4.375rem);}
-         h1, h2, h3{max-width: 100%; overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 14 5 5;}
+         h1, h2, h3{max-width: 100%; overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 14 5 5; padding: 5px; background-color: var(--bg-heading); border-radius: var(--borderRadius);}
+         /* Same width as the content of the sections */
+         h1{width: calc(100% - 2 * var(--space)); max-width: var(--read-w); margin-inline: auto; box-sizing: border-box;}
          p, table, a, ul, ol, li, code{font-size: var(--text-size); line-height: 1.5;}
          figcaption{font-size: var(--caption-size); line-height: 1.5; text-align: center; width: 100%;}
          code{background-color: var(--code-bg); padding: 0 5px; border-radius: var(--borderRadius);}
@@ -199,7 +202,13 @@
             &:has(> .object > figure > figcaption:not(:empty)){--media-max-h: calc(var(--object-max-h) - 2 * 1.5 * var(--caption-size) - var(--space-sm));}
          }
          section.text-object-16x9{--ratio: 16 / 9;}
-         section.text-object-1x1{--ratio: 1 / 1; --share: 45%;}
+         section.text-object-1x1{
+            --ratio: 1 / 1;
+            --share: 45%;
+            > h2{width: 100%; box-sizing: border-box;}
+            > .text{width: 100%;}
+            > .object{order: 1;}
+         }
          section.text-object-9x16{--ratio: 9 / 16;}
 
          section.text-object-16x9,
@@ -252,11 +261,14 @@
                > div{flex: 1;}
             }
             
+            /* The text wraps around the object: that's why .object goes before .text in the HTML */
             section.text-object-1x1{
-               flex-direction: row;
-               gap: var(--space-lg);
-               > .text{flex: 1 1 0; align-self: flex-start;}
-               > .object{flex: none; width: min(var(--share), var(--media-max-h) * var(--ratio));}
+               display: flow-root;
+               > h2{margin-bottom: var(--space-sm);}
+               > .object{float: right; width: min(var(--share), var(--media-max-h) * var(--ratio)); margin: 0 0 var(--space) var(--space-lg);}
+               /* Keeps the background and border from going behind the object */
+               > .text > h3{display: flow-root;}
+               > .text > .bq{width: auto;}
             }
          }
       }
@@ -375,7 +387,7 @@
          ::view-transition-old(*){display: none;}
       }
 
-      .object > .swiper{width: 100%; height: 100%; overflow: auto;}
+      .object > .swiper{width: 100%; height: 100%; overflow: hidden;}
       .swiper-slide{border-radius: 0 var(--borderRadius) 0; text-align: center; align-content: center;}
       .swiper-slide:nth-child(odd){background-color: var(--slide-odd-bg);}
       .swiper-slide:nth-child(even){background-color: var(--slide-even-bg);}
@@ -495,27 +507,7 @@
    </section>
 
    <section class="text-object-1x1">
-      <div class="text">
-         <h2>Texto + objeto 1:1</h2>
-         <p>Como dijimos, la base de todo es <code>section</code> y sus estilos. El primero que vas a aprender es <code>section.text-object-1x1</code>. Este permite incorporar texto y un objeto cuadrado (esto por su relación de aspecto).</p>
-         <p><strong>Te dejamos el código para copiar:</strong></p>
-      <pre>
-<code>&lt;section class="text-object-1x1"&gt;
-   &lt;div class="text"&gt;
-      &lt;!-- Your content goes here --&gt;
-   &lt;/div&gt;
-   &lt;div class="object"&gt;
-      &lt;!-- Your content goes here --&gt;
-   &lt;/div&gt;
-&lt;/section&gt;</code></pre>
-      <blockquote class="bq bq--tip">
-         <p>Dentro del <code>div.object</code> puedes integrar cualquiera de las tecnologías que incorpora esta plantilla. Lo veremos más adelante.</p>
-      </blockquote>
-
-      <blockquote class="bq bq--note">
-         <p>Si te diste cuenta, este y el de arriba también son componentes y te dejaremos el código más adelante para que lo copies.</p>
-      </blockquote>
-      </div>
+      <h2>Texto + objeto 1:1</h2>
       <div class="object">
          <figure>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
@@ -563,6 +555,30 @@
              </svg>
             <figcaption></figcaption>
          </figure>
+      </div>
+      <div class="text">
+         <p>Como dijimos, la base de todo es <code>section</code> y sus estilos. El primero que vas a aprender es <code>section.text-object-1x1</code>. Este permite incorporar texto y un objeto cuadrado (esto por su relación de aspecto).</p>
+         <p>En pantallas grandes, el título ocupa todo el ancho y el texto rodea al objeto. Por eso, aquí el <code>h2</code> y el <code>div.object</code> van antes de <code>div.text</code>.</p>
+         <p><strong>Te dejamos el código para copiar:</strong></p>
+      <pre>
+<code>&lt;section class="text-object-1x1"&gt;
+   &lt;h2&gt;
+      &lt;!-- Your title goes here --&gt;
+   &lt;/h2&gt;
+   &lt;div class="object"&gt;
+      &lt;!-- Your content goes here --&gt;
+   &lt;/div&gt;
+   &lt;div class="text"&gt;
+      &lt;!-- Your content goes here --&gt;
+   &lt;/div&gt;
+&lt;/section&gt;</code></pre>
+      <blockquote class="bq bq--tip">
+         <p>Dentro del <code>div.object</code> puedes integrar cualquiera de las tecnologías que incorpora esta plantilla. Lo veremos más adelante.</p>
+      </blockquote>
+
+      <blockquote class="bq bq--note">
+         <p>Si te diste cuenta, este y el de arriba también son componentes y te dejaremos el código más adelante para que lo copies.</p>
+      </blockquote>
       </div>
    </section>
 
@@ -735,14 +751,7 @@
    </section>
 
    <section class="text-object-1x1">
-      <div class="text">
-         <h2>Texto + alguna tecnología</h2>
-         <p>Este es un <code>.text-object-1x1</code> y, como dijimos un poco más arriba, puedes utilizar alguna de las tecnologías que están incluidas en esta plantilla.</p>
-         <p>Para este ejemplo usaremos <a href="https://mermaid.js.org" target="_blank">MermaidJS</a> y su diagrama tipo mindmap.</p>
-         <blockquote class="bq bq--tip">
-            <p>Mermaid usa su propio contenedor, <code>pre.mermaid</code>, y lo puedes agregar directamente dentro de <code>div.object</code></p>
-         </blockquote>
-      </div>
+      <h2>Texto + alguna tecnología</h2>
       <div class="object">
          <pre class="mermaid">
             mindmap
@@ -754,6 +763,13 @@
                [Justa y necesaria]
                [Seguiremos implementando ideas]
          </pre>
+      </div>
+      <div class="text">
+         <p>Este es un <code>.text-object-1x1</code> y, como dijimos un poco más arriba, puedes utilizar alguna de las tecnologías que están incluidas en esta plantilla.</p>
+         <p>Para este ejemplo usaremos <a href="https://mermaid.js.org" target="_blank">MermaidJS</a> y su diagrama tipo mindmap.</p>
+         <blockquote class="bq bq--tip">
+            <p>Mermaid usa su propio contenedor, <code>pre.mermaid</code>, y lo puedes agregar directamente dentro de <code>div.object</code></p>
+         </blockquote>
       </div>
    </section>
 

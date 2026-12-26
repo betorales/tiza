@@ -55,6 +55,7 @@
          /* Follows the system. To force one mode, leave only "light" or only "dark" */
          color-scheme: light dark;
 
+         --bg-heading: light-dark( rgba(150, 150, 150, 0.15), rgba(255, 255, 255, 0.15));
          --bg: light-dark(rgb(244, 251, 255), rgb(13, 24, 30));
          --stage-bg: light-dark(rgb(229, 236, 240), rgb(29, 40, 47));
          --text: light-dark(black, rgb(226, 233, 237));
@@ -122,7 +123,9 @@
          h1{font-size: clamp(2.5rem, 1.9034rem + 2.6515vw, 6.875rem); text-align: center;}
          h2{font-size: clamp(2.1875rem, 1.7188rem + 2.0833vw, 5.625rem);}
          h3{font-size: clamp(2.1875rem, 1.8892rem + 1.3258vw, 4.375rem);}
-         h1, h2, h3{max-width: 100%; overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 14 5 5;}
+         h1, h2, h3{max-width: 100%; overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 14 5 5; padding: 5px; background-color: var(--bg-heading); border-radius: var(--borderRadius);}
+         /* Same width as the content of the sections */
+         h1{width: calc(100% - 2 * var(--space)); max-width: var(--read-w); margin-inline: auto; box-sizing: border-box;}
          p, table, a, ul, ol, li, code{font-size: var(--text-size); line-height: 1.5;}
          figcaption{font-size: var(--caption-size); line-height: 1.5; text-align: center; width: 100%;}
          code{background-color: var(--code-bg); padding: 0 5px; border-radius: var(--borderRadius);}
@@ -196,7 +199,13 @@
             &:has(> .object > figure > figcaption:not(:empty)){--media-max-h: calc(var(--object-max-h) - 2 * 1.5 * var(--caption-size) - var(--space-sm));}
          }
          section.text-object-16x9{--ratio: 16 / 9;}
-         section.text-object-1x1{--ratio: 1 / 1; --share: 45%;}
+         section.text-object-1x1{
+            --ratio: 1 / 1;
+            --share: 45%;
+            > h2{width: 100%; box-sizing: border-box;}
+            > .text{width: 100%;}
+            > .object{order: 1;}
+         }
          section.text-object-9x16{--ratio: 9 / 16;}
 
          section.text-object-16x9,
@@ -249,11 +258,14 @@
                > div{flex: 1;}
             }
             
+            /* The text wraps around the object: that's why .object goes before .text in the HTML */
             section.text-object-1x1{
-               flex-direction: row;
-               gap: var(--space-lg);
-               > .text{flex: 1 1 0; align-self: flex-start;}
-               > .object{flex: none; width: min(var(--share), var(--media-max-h) * var(--ratio));}
+               display: flow-root;
+               > h2{margin-bottom: var(--space-sm);}
+               > .object{float: right; width: min(var(--share), var(--media-max-h) * var(--ratio)); margin: 0 0 var(--space) var(--space-lg);}
+               /* Keeps the background and border from going behind the object */
+               > .text > h3{display: flow-root;}
+               > .text > .bq{width: auto;}
             }
          }
       }

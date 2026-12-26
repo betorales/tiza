@@ -139,7 +139,7 @@ El título debe despertar curiosidad; «Actividad de inicio» ya lo pone el CSS.
 
 ### Texto y texto + objeto
 
-Si solo hay texto, usa `section` sin clase con `h2`, `h3`, `p`, listas, tablas y notas. Si hay algo que mostrar, usa:
+Si solo hay texto, usa `section` sin clase con `h2`, `h3`, `p`, listas, tablas y notas. Si hay algo que mostrar, usa este orden para `.text-object-16x9` y `.text-object-9x16`:
 
 ```html
 <section class="text-object-16x9">
@@ -155,9 +155,25 @@ Si solo hay texto, usa `section` sin clase con `h2`, `h3`, `p`, listas, tablas y
 
 | Clase | Conviene para |
 | --- | --- |
-| `.text-object-1x1` | Mapas mentales y objetos cuadrados. En pantallas grandes queda al lado del texto |
+| `.text-object-1x1` | Mapas mentales y objetos cuadrados. En pantallas grandes, el texto rodea al objeto: primero al lado y luego por debajo |
 | `.text-object-16x9` | Procesos horizontales y tarjetas. Queda debajo del texto, a todo el ancho |
 | `.text-object-9x16` | Objetos verticales. Queda debajo del texto |
+
+`.text-object-1x1` tiene **otro orden**: el `h2` queda fuera de `.text` y el objeto va antes del texto. Si no, el texto no puede rodearlo.
+
+```html
+<section class="text-object-1x1">
+   <h2>Título</h2>
+   <div class="object">
+      <!-- Un solo objeto -->
+   </div>
+   <div class="text">
+      <p>Texto</p>
+   </div>
+</section>
+```
+
+Una clase creada con una versión anterior puede tener el `h2` dentro de `.text` y el objeto al final. Su CSS corresponde a ese orden, así que sigue el que ya usa el archivo.
 
 Para las ideas de cierre, agrega `key-takeaways` a una de ellas: `class="text-object-16x9 key-takeaways"`. Resume pocas ideas, las que deben recordar.
 
