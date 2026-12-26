@@ -53,7 +53,8 @@ En el futuro, se implementarán más y las verás aquí.
 | Swiper | Permite crear tarjetas de forma rápida, por ejemplo, para presentar datos nuevos de un caso |
 | SVG | Permite la creación de ilustraciones vectoriales |
 
-> Nota: Al crear ilustraciones `.svg` no incluyas `width` ni `height`. Si se incluyen, elimínalos y deja solo el `viewBox`. El CSS ya las ajusta automáticamente al tamaño correspondiente. Insértalas dentro de `figure`, con un `figcaption` para la leyenda.
+> [!TIP]
+> Al crear ilustraciones `.svg` no incluyas `width` ni `height`. Si se incluyen, elimínalos y deja solo el `viewBox`. El CSS ya las ajusta automáticamente al tamaño correspondiente. Insértalas dentro de `figure`, con un `figcaption` para la leyenda.
 
 ## Lo bueno, lo malo y lo feo
 
@@ -101,6 +102,7 @@ Incorporamos todo dentro de `section` porque permite mantener más legible el c�
 | Actividades | Actividad de inicio, intermedia y de cierre, con su formato, tiempo e instrucciones | `.warm-up`, `.hands-on`, `.wrap-up` |
 | Ideas de cierre | Principales ideas que los estudiantes deben llevarse de la clase | `.key-takeaways`, combinado con un estilo de texto + objeto |
 
+> [!NOTE]
 > Denominamos «objeto» a cualquier cosa que se utilice como representación de algo. Tiza usa Mermaid, Swiper, SVG (y lo que venga en el futuro), por lo que nombrarlo «imagen» hubiese sido un error conceptual.
 
 Recuerda que también están los contenedores de las herramientas externas, que ya se adaptan a nuestros estilos: `pre.mermaid` y `div.swiper`. Ambos van dentro de `.object`.
