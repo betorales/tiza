@@ -1,5 +1,13 @@
 # Tiza Changelog
 
+## v1.0.1
+
+**26 de diciembre de 2026**
+
+### Correcciones
+
+- **Diagramas en celulares en horizontal**: los diagramas de Mermaid en `.text-object-1x1` y `.text-object-16x9` se cortaban al girar el teléfono. Ahora usan todo el ancho disponible, se ven completos y quedan centrados.
+
 ## v1.0.0
 
 **26 de diciembre de 2026**

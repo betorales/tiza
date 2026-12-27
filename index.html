@@ -354,6 +354,13 @@
 
       @media screen and (max-width: 1023px){
          section[class*="text-object"] > .object:has(> pre.mermaid){aspect-ratio: auto;}
+         /* With the phone sideways, limiting the width by the screen height would cut the diagram off */
+         section.text-object-1x1 > .object:has(> pre.mermaid){width: 100%;}
+      }
+
+      @media screen and (max-width: 1023px) and (orientation: landscape){
+         section.text-object-16x9 > .object > pre.mermaid{width: 100%;}
+         section:is(.text-object-1x1, .text-object-16x9) > .object > pre.mermaid > svg{display: block; width: 100%; margin-inline: auto;}
       }
 
       @media screen and (min-width: 1024px){
