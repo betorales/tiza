@@ -11,6 +11,12 @@
    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/open-sans@5/400-italic.css" />
    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/recursive@5/index.css" />
 
+   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.5/dist/katex.min.css" integrity="sha384-9GzVtz4FSYOG8n9HRH1gKdqz3HKoconrchcSsIFEFrxHs6l/Gv6TANvhSjjwRaTT" crossorigin="anonymous">
+
+   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.5/dist/katex.min.js" integrity="sha384-91t/sclDBXkr84jE9wHNQgiqbR3kElWT7NtR2dIuSRlCu5MgJZz8zVXIbxZuF0XJ" crossorigin="anonymous"></script>
+   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.5/dist/contrib/auto-render.min.js" integrity="sha384-EuueiR9dKnqzLXvC6pAUEt3tJ1tkTlO97f7N3Ce89pwD4ImNXZ4caczsLvoGyxPi" crossorigin="anonymous"
+   onload="renderMathInElement(document.body);"></script>
+
    <script>
       // Keeps your place when the page reloads (Live Preview reloads it on every edit)
       history.scrollRestoration = "manual";
@@ -140,11 +146,14 @@
          /* The line break before </pre> would add an empty line */
          pre:has(> code){white-space: normal;}
          pre > code{white-space: pre;}
+         /* Long formulas scroll sideways instead of widening the page */
+         .katex-display{max-width: 100%; overflow: auto hidden; padding-block: 0.4em;}
+         .bq > *{max-width: 100%; box-sizing: border-box;}
 
          /* Phones and tablets: the bar shows what can be swiped sideways */
          @media screen and (max-width: 1023px){
-            :is(pre, table)::-webkit-scrollbar{display: block; width: 12px; height: 12px;}
-            :is(pre, table)::-webkit-scrollbar-thumb{background: color-mix(in srgb, var(--text) 45%, transparent) content-box; border: 3px solid transparent; border-radius: 6px;}
+            :is(pre, table, .katex-display)::-webkit-scrollbar{display: block; width: 12px; height: 12px;}
+            :is(pre, table, .katex-display)::-webkit-scrollbar-thumb{background: color-mix(in srgb, var(--text) 45%, transparent) content-box; border: 3px solid transparent; border-radius: 6px;}
          }
 
          @media screen and (min-width: 1024px){
@@ -806,7 +815,7 @@
 
    <section>
       <h2>Algo extra para finalizar</h2>
-      <h3>Otra tecnología más</h3>
+      <h3>Alpine para mayor interactividad</h3>
       <p>Usamos <a href="https://alpinejs.dev" target="_blank" rel="noreferrer">AlpineJS</a> para darle un poco más de interactividad a todo</p>
       <p>Podemos hacer preguntas de alternativas, toggles, dropdowns, etc. Es minimalista (y lo amamos).</p>
       <div x-data="{ open: false }">
@@ -816,6 +825,20 @@
             <p>Aquí pondríamos algo interesante, pero ya no sabemos qué otras cosas colocar</p>
          </div>
      </div>
+     <h3>KaTeX porque necesitamos matemáticas</h3>
+     <p>Usamos <a href="https://katex.org" target="_blank" rel="noreferrer">KaTeX</a> para incorporar lo más importante: los números, matemáticas, fórmulas y más.</p>
+     <p>Los puedes incorporar dentro de un <code>p</code> como por ejemplo esto: \(\dfrac{1}{2}\)</p>
+     <blockquote class="bq bq--note">
+      <p>Recuerda que KaTeX no solo funciona en línea con el texto, sino que también puede crear un espacio único para este. Por ejemplo: $$\dfrac{1}{2}$$</p>
+      <p>Lo puedes incorporar en línea con el texto y el motor va a realizar el resto.</p>
+     </blockquote>
+     <blockquote class="bq bq--tip">
+      <p>Te dejamos el consejo para que uses KaTeX:</p>
+      <ol>
+         <li>Usa <code>\( &lt;!-- Insert your formula here --&gt; \)</code> para que sea una fórmula en línea con el texto</li>
+         <li>Usa <code>$$ &lt;!-- Insert your formula here --&gt; $$</code> para que sea una fórmula en un bloque solo para ella</li>
+      </ol>
+     </blockquote>
       <h3>Nuestros cuadros de notas</h3>
       <blockquote class="bq bq--important">
          <p>Para lo que nadie se puede perder. Si todo es importante, nada lo es, así que úsalo con cariño.</p>

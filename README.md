@@ -1,6 +1,6 @@
 # Tiza
 
-Starter kit educativo para crear clases interactivas en un solo archivo HTML, usando Mermaid, Swiper y Alpine.js. Su objetivo es favorecer la gamificación: que tus estudiantes participen, prueben y discutan, en vez de solo mirar la pantalla.
+Starter kit educativo para crear clases interactivas en un solo archivo HTML, usando Mermaid, Swiper, Alpine.js y KaTeX. Su objetivo es favorecer la gamificación: que tus estudiantes participen, prueben y discutan, en vez de solo mirar la pantalla.
 
 **[Mira Tiza en acción](https://tiza-afgo.onrender.com)**: es la guía interactiva, sin descargar nada.
 
@@ -30,11 +30,12 @@ Tiza nació para que todo eso ocurra dentro de la misma clase.
 
 ## Qué es Tiza
 
-Tiza es una plantilla HTML de un solo archivo para crear clases interactivas sin salir de la presentación. Reúne tres librerías y las deja listas para usar:
+Tiza es una plantilla HTML de un solo archivo para crear clases interactivas sin salir de la presentación. Reúne cuatro librerías y las deja listas para usar:
 
 - **Swiper**: crea tarjetas deslizables dentro de la clase, por ejemplo, para revelar de a poco los datos de un caso.
 - **Mermaid**: genera diagramas de flujo, mapas mentales y otros esquemas a partir de texto, para modificarlos en plena clase.
 - **Alpine.js**: agrega interactividad, como preguntas de alternativas con retroalimentación inmediata.
+- **KaTeX**: muestra fórmulas matemáticas, por ejemplo, para explicar paso a paso el cálculo de una dosis.
 
 La clase es una sola página que se recorre hacia abajo, organizada en inicio, desarrollo y cierre.
 
@@ -53,6 +54,7 @@ En el futuro, se implementarán más y las verás aquí.
 | Mermaid | Diagramas de flujo, mapas mentales y más |
 | Alpine.js | Da interactividad a la clase, como pequeños dropdowns o revelar respuestas correctas |
 | Swiper | Permite crear tarjetas de forma rápida, por ejemplo, para presentar datos nuevos de un caso |
+| KaTeX | Fórmulas y expresiones matemáticas, dentro del texto o en su propia línea |
 | SVG | Permite la creación de ilustraciones vectoriales |
 
 > [!TIP]
@@ -78,7 +80,7 @@ Para ser transparentes, hablemos de lo bueno, lo malo y lo feo.
 
 ### Lo feo
 
-- Requiere conocer varias tecnologías a la vez: la sintaxis de Mermaid, Alpine.js y Swiper, además de HTML, CSS y JavaScript básico.
+- Requiere conocer varias tecnologías a la vez: la sintaxis de Mermaid, Alpine.js, Swiper y LaTeX (para las fórmulas de KaTeX), además de HTML, CSS y JavaScript básico.
 
 ## Implementación
 
@@ -111,6 +113,18 @@ Incorporamos todo dentro de `section` porque permite mantener más legible el c�
 > En `.text-object-1x1`, el `h2` y el `.object` van antes de `.text`. Así, en pantallas grandes el título ocupa todo el ancho y el texto rodea al objeto. En los otros dos formatos, el `h2` va dentro de `.text` y el `.object` va al final.
 
 Recuerda que también están los contenedores de las herramientas externas, que ya se adaptan a nuestros estilos: `pre.mermaid` y `div.swiper`. Ambos van dentro de `.object`.
+
+### Fórmulas
+
+KaTeX no necesita contenedor: escribe la fórmula en LaTeX entre sus delimitadores, dentro de un párrafo, una tabla, una nota o una tarjeta.
+
+| Cómo se ve | Qué escribes |
+| :------ | :-----: |
+| En línea con el texto | `\(\dfrac{1}{2}\)` |
+| Centrada, en su propia línea | `$$\dfrac{1}{2}$$` |
+
+> [!NOTE]
+> Un solo `$` no crea una fórmula, así que puedes escribir precios con tranquilidad. Dentro de `code` y `pre` tampoco se dibujan.
 
 ### Componentes
 
@@ -155,6 +169,6 @@ Revisa qué trae cada versión en el [CHANGELOG](CHANGELOG.md).
 
 ## Licencia
 
-Tiza se distribuye bajo la licencia [MIT](LICENSE): puedes usarla, modificarla y compartirla libremente, siempre que conserves el aviso de licencia. Mermaid, Swiper y Alpine.js mantienen sus propias licencias.
+Tiza se distribuye bajo la licencia [MIT](LICENSE): puedes usarla, modificarla y compartirla libremente, siempre que conserves el aviso de licencia. Mermaid, Swiper, Alpine.js y KaTeX mantienen sus propias licencias.
 
 **Hecho con ❤️ para docentes y estudiantes**

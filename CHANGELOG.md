@@ -1,5 +1,15 @@
 # Tiza Changelog
 
+## v1.1.0
+
+**29 de diciembre de 2026**
+
+### Novedades
+
+- **Fórmulas matemáticas con KaTeX**: escríbelas en línea con el texto, con `\( … \)`, o centradas en su propia línea, con `$$ … $$`. Ya viene incluido en la plantilla en blanco. En pantallas pequeñas, las fórmulas largas se deslizan hacia el lado, como las tablas.
+- **Guía interactiva**: nueva sección que muestra cómo usar KaTeX.
+- **Skill para agentes de IA**: ahora sabe cuándo y cómo incluir fórmulas en una clase.
+
 ## v1.0.1
 
 **26 de diciembre de 2026**

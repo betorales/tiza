@@ -1,6 +1,6 @@
 ---
 name: tiza
-description: Crea y edita clases interactivas con Tiza, la plantilla HTML de un solo archivo con Mermaid, Swiper y Alpine.js. Úsala cuando un docente pida crear, preparar o armar una clase interactiva o el material de una unidad, cuando entregue carrera, asignatura, aprendizajes esperados, contenido y cantidad de actividades, o cuando quiera agregar o cambiar algo en una clase hecha con Tiza (un nodo de un diagrama, una pregunta, una actividad, tarjetas), aunque no nombre «Tiza» si el proyecto contiene su `template.html`.
+description: Crea y edita clases interactivas con Tiza, la plantilla HTML de un solo archivo con Mermaid, Swiper, Alpine.js y KaTeX. Úsala cuando un docente pida crear, preparar o armar una clase interactiva o el material de una unidad, cuando entregue carrera, asignatura, aprendizajes esperados, contenido y cantidad de actividades, o cuando quiera agregar o cambiar algo en una clase hecha con Tiza (un nodo de un diagrama, una pregunta, una actividad, tarjetas, una fórmula), aunque no nombre «Tiza» si el proyecto contiene su `template.html`.
 ---
 
 # Tiza
@@ -42,7 +42,7 @@ No preguntes por lo demás; resuélvelo así y cuéntalo al entregar:
 
 1. Copia `template.html` con un nombre derivado del título, en minúsculas, sin tildes y con guiones (`ciclo-del-agua.html`). No edites la plantilla original ni sobrescribas una clase existente.
 2. En la copia, cambia el `<title>` y reemplaza el comentario `<!-- Insert your content here -->` por el contenido.
-3. Conserva `<style>` y todos los `<script>`. Contienen el diseño y el dibujo de diagramas, y ya están ajustados para proyector, celular y modo oscuro.
+3. Conserva `<style>` y todos los `<script>`. Contienen el diseño y el dibujo de diagramas y fórmulas, y ya están ajustados para proyector, celular y modo oscuro.
 4. Arma la clase en este orden:
 
 ```text
@@ -79,6 +79,7 @@ El riesgo habitual es terminar con un apunte largo con diagramas de adorno. Para
 | Reciba un caso o pistas de a poco | Swiper |
 | Se comprometa con una respuesta y vea la retroalimentación | Alpine.js |
 | Observe la forma o las partes de algo | SVG |
+| Calcule o interprete una fórmula | KaTeX |
 | Compare características | `table` |
 
 - El inicio activa ideas previas: no exijas saber lo que aún no se enseña.
@@ -239,6 +240,23 @@ Pregunta de alternativas:
 - El `style="display: none"` evita que la respuesta se vea un instante al cargar.
 - Para revelar algo simple: `x-data="{ open: false }"`, un `.btn` con `@click="open = !open"` y un `div` con `x-show="open"`.
 
+### KaTeX
+
+```html
+<p>La concentración es \(C = \dfrac{m}{V}\), donde \(m\) es la masa.</p>
+<p>$$C = \dfrac{500\ \text{mg}}{10\ \text{mL}} = 50\ \text{mg/mL}$$</p>
+```
+
+- `\( … \)` va en línea con el texto; `$$ … $$` queda centrada en su propia línea. Un solo `$` no crea una fórmula, así que los precios se escriben normal.
+- Ya está inicializado: no agregues otro script ni contenedor. Escribe la fórmula dentro de un `p`, para que tome el tamaño del texto; también sirve en `td`, notas y tarjetas.
+- El contenido se lee como HTML: escribe `&lt;` y `&amp;`, por ejemplo `\(a &lt; b\)`.
+- No pongas etiquetas HTML, como `<br>` o `<strong>`, entre los delimitadores: la fórmula no se dibujaría.
+- Prefiere fórmulas cortas, con símbolos en vez de frases, y define cada símbolo en el texto. Las `$$ … $$` no se parten solas: en el celular, una larga se desliza hacia el lado y no se ve completa. Si puedes, divídela en pasos, sobre todo en las tarjetas, donde deslizar también cambia de tarjeta.
+- Se dibujan una vez, al cargar. Con Alpine.js, escríbelas en el HTML y muéstralas con `x-show`; las que insertas con `x-text` o `x-html` no se dibujan.
+- No se dibujan dentro de `code` ni `pre`, así que no uses estos delimitadores en un diagrama de Mermaid.
+- Si la sintaxis falla, se ve el código en vez de la fórmula.
+- Una clase creada con una versión anterior puede no tener KaTeX. Si hay que agregarle una fórmula, copia desde `template.html` el `<link>` y los dos `<script>` de KaTeX, en ese orden.
+
 ### SVG
 
 ```html
@@ -266,6 +284,6 @@ Pregunta de alternativas:
 - `.info` tiene cinco `p` y cada `.instructions`, tres.
 - Están todos los temas del contenido, y la cantidad de actividades de cada tipo es la pedida.
 - Los aprendizajes esperados están textuales.
-- Si tienes navegador, abre el archivo: comprueba que cada diagrama se dibuja, que las tarjetas pasan y que las preguntas responden. Si no tienes, dile al docente que no lo probaste y qué debe mirar.
+- Si tienes navegador, abre el archivo: comprueba que cada diagrama y cada fórmula se dibujan, que las tarjetas pasan y que las preguntas responden. Si no tienes, dile al docente que no lo probaste y qué debe mirar.
 
 Al entregar, di dónde quedó el archivo, qué propusiste tú (título, objetivos, actividades y tiempos), qué quedó `Por completar` y qué datos conviene que el docente revise.
